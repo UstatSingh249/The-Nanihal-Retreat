@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Nanihal Retreat - Receptionist Dashboard</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<div class="dashboard">
+    <aside class="sidebar">
+        <div class="sidebar-header"><i class="fas fa-hotel"></i><h2>The Nanihal Retreat</h2><p>Receptionist Panel</p></div>
+        <nav class="sidebar-nav">
+            <div class="nav-item active" data-section="sec-overview" data-title="Dashboard Overview"><i class="fas fa-th-large"></i> Overview</div>
+            <div class="nav-item" data-section="sec-reservations" data-title="Reservations"><i class="fas fa-calendar-alt"></i> Reservations</div>
+            <div class="nav-item" data-section="sec-checkin" data-title="Check-in / Check-out"><i class="fas fa-sign-in-alt"></i> Check-in/Out</div>
+            <div class="nav-item" data-section="sec-rooms" data-title="Room Availability"><i class="fas fa-door-open"></i> Room Grid</div>
+            <div class="nav-item" data-section="sec-guests" data-title="Guest Search"><i class="fas fa-users"></i> Guests</div>
+            <div class="nav-item" data-section="sec-invoices" data-title="Invoices"><i class="fas fa-file-invoice-dollar"></i> Invoices</div>
+            <div class="nav-item" data-section="sec-notifications" data-title="Notifications"><i class="fas fa-bell"></i> Notifications <span class="badge">2</span></div>
+        </nav>
+        <div class="sidebar-footer"><div class="nav-item logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</div></div>
+    </aside>
+
+    <div class="main-content">
+        <header class="top-header">
+            <button class="hamburger"><i class="fas fa-bars"></i></button>
+            <h2>Dashboard Overview</h2>
+            <div class="header-actions">
+                <div class="notification-bell" onclick="document.querySelector('[data-section=sec-notifications]').click()"><i class="fas fa-bell"></i><span class="count">2</span></div>
+                <div class="user-avatar"><div class="avatar">ED</div><span>Emily Davis</span></div>
+            </div>
+        </header>
+
+        <div class="content">
+            <!-- OVERVIEW -->
+            <div id="sec-overview" class="content-section active">
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="icon blue"><i class="fas fa-calendar-check"></i></div><div class="info"><h3 id="statBookings">0</h3><p>Bookings Today</p></div></div>
+                    <div class="stat-card"><div class="icon green"><i class="fas fa-sign-in-alt"></i></div><div class="info"><h3 id="statCheckins">0</h3><p>Check-ins</p></div></div>
+                    <div class="stat-card"><div class="icon orange"><i class="fas fa-sign-out-alt"></i></div><div class="info"><h3 id="statCheckouts">0</h3><p>Check-outs Due</p></div></div>
+                    <div class="stat-card"><div class="icon gold"><i class="fas fa-door-open"></i></div><div class="info"><h3 id="statAvailable">0</h3><p>Available Rooms</p></div></div>
+                </div>
+                <!-- Recent Bookings -->
+                <div class="card">
+                    <div class="card-header"><h3>Recent Bookings</h3></div>
+                    <div class="card-body" style="padding:0;">
+                        <table class="data-table"><thead><tr><th>ID</th><th>Guest</th><th>Room</th><th>Check-in</th><th>Check-out</th><th>Status</th><th>Actions</th></tr></thead>
+                        <tbody id="recentBookingsTable"></tbody></table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RESERVATIONS -->
+            <div id="sec-reservations" class="content-section">
+                <h3 class="section-title">Reservation Management</h3>
+                <div class="filters-bar">
+                    <div class="filter-group"><label>Status</label><select id="resFilterStatus" onchange="loadReservations()"><option value="">All</option><option>confirmed</option><option>checked-in</option><option>pending</option><option>completed</option></select></div>
+                    <div class="filter-group"><label>Date</label><input type="date" id="resFilterDate" onchange="loadReservations()"></div>
+                    <button class="btn btn-sm btn-navy" onclick="document.getElementById('resFilterStatus').value='';document.getElementById('resFilterDate').value='';loadReservations()"><i class="fas fa-redo"></i> Reset</button>
+                </div>
+                <div class="table-container">
+                    <table class="data-table"><thead><tr><th>Booking ID</th><th>Guest</th><th>Room</th><th>Type</th><th>Check-in</th><th>Check-out</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody id="reservationsTable"></tbody></table>
+                </div>
+            </div>
+
+            <!-- CHECK-IN/OUT -->
+            <div id="sec-checkin" class="content-section">
+                <h3 class="section-title">Check-in / Check-out</h3>
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header"><h3><i class="fas fa-sign-in-alt text-green"></i> Manual Check-in</h3></div>
+                        <div class="card-body">
+                            <form onsubmit="manualCheckIn(event)">
+                                <div class="form-group"><label>Guest Name</label><input type="text" id="ciName" placeholder="Full name" required><p class="error-msg">Required</p></div>
+                                <div class="form-group"><label>Email</label><input type="email" id="ciEmail" placeholder="guest@email.com"></div>
+                                <div class="form-group"><label>Phone</label><input type="text" id="ciPhone" placeholder="+1 555 000 0000"></div>
+                                <div class="form-group"><label>Room</label><select id="ciRoom" required><option value="">Select room...</option></select><p class="error-msg">Required</p></div>
+                                <div style="display:flex;gap:15px;">
+                                    <div class="form-group" style="flex:1"><label>Check-in</label><input type="date" id="ciDateIn" required></div>
+                                    <div class="form-group" style="flex:1"><label>Check-out</label><input type="date" id="ciDateOut" required></div>
+                                </div>
+                                <div class="form-group"><label>Guests</label><select id="ciGuests"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
+                                <button type="submit" class="btn btn-success btn-block"><i class="fas fa-check"></i> Check-in Guest</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3><i class="fas fa-sign-out-alt text-red"></i> Quick Check-out</h3></div>
+                        <div class="card-body">
+                            <p class="text-muted mb-15">Select a checked-in booking to process check-out:</p>
+                            <div id="checkoutList"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ROOM GRID -->
+            <div id="sec-rooms" class="content-section">
+                <h3 class="section-title">Room Availability Grid</h3>
+                <div class="d-flex gap-20 mb-20" style="flex-wrap:wrap;">
+                    <div class="d-flex align-center gap-10"><div style="width:16px;height:16px;border-radius:4px;background:rgba(39,174,96,0.3);"></div><span class="text-sm">Available</span></div>
+                    <div class="d-flex align-center gap-10"><div style="width:16px;height:16px;border-radius:4px;background:rgba(231,76,60,0.3);"></div><span class="text-sm">Occupied</span></div>
+                    <div class="d-flex align-center gap-10"><div style="width:16px;height:16px;border-radius:4px;background:rgba(52,152,219,0.3);"></div><span class="text-sm">Reserved</span></div>
+                    <div class="d-flex align-center gap-10"><div style="width:16px;height:16px;border-radius:4px;background:rgba(243,156,18,0.3);"></div><span class="text-sm">Maintenance</span></div>
+                </div>
+                <div class="availability-grid" id="roomGrid"></div>
+            </div>
+
+            <!-- GUESTS -->
+            <div id="sec-guests" class="content-section">
+                <h3 class="section-title">Guest Search</h3>
+                <div class="search-bar"><input type="text" id="guestSearch" placeholder="Search by name, email, or booking ID..." oninput="searchGuests()"><button class="btn btn-primary" onclick="searchGuests()"><i class="fas fa-search"></i></button></div>
+                <div id="guestResults"></div>
+            </div>
+
+            <!-- INVOICES -->
+            <div id="sec-invoices" class="content-section">
+                <h3 class="section-title">Invoice Generation</h3>
+                <div class="table-container">
+                    <table class="data-table"><thead><tr><th>Booking</th><th>Guest</th><th>Room</th><th>Dates</th><th>Amount</th><th>Payment</th><th>Actions</th></tr></thead>
+                    <tbody id="invoiceTable"></tbody></table>
+                </div>
+            </div>
+
+            <!-- NOTIFICATIONS -->
+            <div id="sec-notifications" class="content-section">
+                <h3 class="section-title">Notifications</h3>
+                <div class="notification-list" id="notifList"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="../js/data.js"></script>
+<script src="../js/utils.js"></script>
+<script>
+let currentUser;
+
+document.addEventListener('DOMContentLoaded', () => {
+    currentUser = Auth.getUser();
+    if (!currentUser || currentUser.subRole !== 'receptionist') { window.location.href = '../index.html'; return; }
+    Toast.init(); initSidebar(); initUserHeader(currentUser); initLogout();
+    loadOverview(); loadReservations(); loadCheckInOptions(); loadCheckoutList(); loadRoomGrid(); loadGuests(); loadInvoices(); loadNotifications();
+});
+
+/* Overview */
+function loadOverview() {
+    const today = DATA.bookings.filter(b => b.checkIn === '2026-03-01');
+    document.getElementById('statBookings').textContent = today.length;
+    document.getElementById('statCheckins').textContent = DATA.bookings.filter(b => b.status === 'checked-in').length;
+    document.getElementById('statCheckouts').textContent = DATA.bookings.filter(b => b.status === 'checked-in' && b.checkOut <= '2026-03-03').length;
+    document.getElementById('statAvailable').textContent = DATA.rooms.filter(r => r.status === 'available').length;
+    document.getElementById('recentBookingsTable').innerHTML = DATA.bookings.slice(0, 5).map(b => `
+        <tr><td>${b.id}</td><td>${b.guestName}</td><td>${b.roomNumber}</td><td>${formatDate(b.checkIn)}</td><td>${formatDate(b.checkOut)}</td>
+        <td>${statusBadge(b.status)}</td><td><button class="btn btn-sm btn-outline" onclick="viewBooking('${b.id}')"><i class="fas fa-eye"></i></button></td></tr>`).join('');
+}
+
+/* Reservations */
+function loadReservations() {
+    let bookings = [...DATA.bookings];
+    const status = document.getElementById('resFilterStatus').value;
+    const date = document.getElementById('resFilterDate').value;
+    if (status) bookings = bookings.filter(b => b.status === status);
+    if (date) bookings = bookings.filter(b => b.checkIn === date);
+    document.getElementById('reservationsTable').innerHTML = bookings.map(b => `
+        <tr><td>${b.id}</td><td>${b.guestName}</td><td>${b.roomNumber}</td><td>${b.roomType}</td>
+        <td>${formatDate(b.checkIn)}</td><td>${formatDate(b.checkOut)}</td><td>${formatCurrency(b.amount)}</td>
+        <td>${statusBadge(b.status)}</td>
+        <td>
+            ${b.status === 'confirmed' ? `<button class="btn btn-sm btn-success" onclick="confirmCheckIn('${b.id}')"><i class="fas fa-sign-in-alt"></i></button>` : ''}
+            ${b.status === 'pending' ? `<button class="btn btn-sm btn-success" onclick="confirmBooking('${b.id}')"><i class="fas fa-check"></i></button>` : ''}
+            ${b.status !== 'completed' && b.status !== 'cancelled' ? `<button class="btn btn-sm btn-danger" onclick="cancelBooking('${b.id}')"><i class="fas fa-times"></i></button>` : ''}
+        </td></tr>`).join('');
+}
+
+function confirmBooking(id) { const b = DATA.bookings.find(x => x.id === id); if (b) { b.status = 'confirmed'; loadReservations(); loadOverview(); Toast.show(`Booking ${id} confirmed`, 'success'); } }
+function confirmCheckIn(id) { const b = DATA.bookings.find(x => x.id === id); if (b) { b.status = 'checked-in'; loadReservations(); loadOverview(); loadCheckoutList(); Toast.show(`Guest checked in for ${id}`, 'success'); } }
+function cancelBooking(id) { const b = DATA.bookings.find(x => x.id === id); if (b) { b.status = 'cancelled'; loadReservations(); loadOverview(); Toast.show(`Booking ${id} cancelled`, 'warning'); } }
+function viewBooking(id) { const b = DATA.bookings.find(x => x.id === id); if (b) Toast.show(`${b.id}: ${b.guestName} | Room ${b.roomNumber} | ${b.checkIn} to ${b.checkOut} | ${formatCurrency(b.amount)}`, 'info'); }
+
+/* Check-in */
+function loadCheckInOptions() {
+    const sel = document.getElementById('ciRoom');
+    DATA.rooms.filter(r => r.status === 'available').forEach(r => { sel.innerHTML += `<option value="${r.number}">Room ${r.number} — ${r.type} (${formatCurrency(r.price)}/night)</option>`; });
+}
+
+function manualCheckIn(e) {
+    e.preventDefault();
+    const name = document.getElementById('ciName'); const room = document.getElementById('ciRoom');
+    if (!validateRequired(name) || !validateRequired(room)) return;
+    DATA.bookings.push({
+        id: generateId('BK'), guestName: name.value, roomNumber: room.value, roomType: DATA.rooms.find(r=>r.number===room.value)?.type,
+        checkIn: document.getElementById('ciDateIn').value, checkOut: document.getElementById('ciDateOut').value,
+        status: 'checked-in', amount: 0, paymentStatus: 'pending', guests: parseInt(document.getElementById('ciGuests').value)
+    });
+    Toast.show(`Walk-in guest ${name.value} checked into Room ${room.value}`, 'success');
+    e.target.reset(); loadOverview(); loadReservations(); loadCheckoutList();
+}
+
+function loadCheckoutList() {
+    const checkedIn = DATA.bookings.filter(b => b.status === 'checked-in');
+    document.getElementById('checkoutList').innerHTML = checkedIn.map(b => `
+        <div class="task-item mb-10">
+            <div class="task-info"><h4>${b.guestName} — Room ${b.roomNumber}</h4><p>Check-out: ${formatDate(b.checkOut)} | ${formatCurrency(b.amount)}</p></div>
+            <button class="btn btn-sm btn-danger" onclick="processCheckout('${b.id}')"><i class="fas fa-sign-out-alt"></i> Check-out</button>
+        </div>`).join('') || '<p class="text-muted">No guests currently checked in</p>';
+}
+
+function processCheckout(id) {
+    const b = DATA.bookings.find(x => x.id === id);
+    if (b) { b.status = 'completed'; loadCheckoutList(); loadOverview(); loadReservations(); loadInvoices(); Toast.show(`${b.guestName} checked out from Room ${b.roomNumber}. Invoice ready.`, 'success'); }
+}
+
+/* Room Grid */
+function loadRoomGrid() {
+    document.getElementById('roomGrid').innerHTML = DATA.rooms.map(r => {
+        const cls = r.status === 'available' ? 'available' : r.status === 'occupied' ? 'occupied' : r.status === 'reserved' ? 'reserved' : 'occupied';
+        return `<div class="avail-cell ${cls}" onclick="Toast.show('Room ${r.number}: ${r.type} — ${r.status}','info')"><strong>${r.number}</strong><br><span style="font-size:10px;">${r.type}</span></div>`;
+    }).join('');
+}
+
+/* Guests */
+function loadGuests() { searchGuests(); }
+function searchGuests() {
+    const q = document.getElementById('guestSearch').value.toLowerCase();
+    const guests = DATA.users.filter(u => u.role === 'customer');
+    const filtered = q ? guests.filter(g => g.name.toLowerCase().includes(q) || g.email.toLowerCase().includes(q)) : guests;
+    const bookingsByGuest = (gId) => DATA.bookings.filter(b => b.guestId === gId);
+    document.getElementById('guestResults').innerHTML = filtered.map(g => `
+        <div class="card mb-15" style="background:var(--bg-card);border-color:var(--border);">
+        <div class="card-body d-flex align-center gap-20">
+                <div class="profile-avatar" style="width:50px;height:50px;font-size:18px;">${g.avatar}</div>
+                <div class="flex-1">
+                    <h4 style="color:var(--cream);">${g.name}</h4>
+                    <p class="text-sm text-muted">${g.email} | ${g.phone || 'No phone'}</p>
+                    <p class="text-sm">Bookings: <strong>${bookingsByGuest(g.id).length}</strong> | Loyalty: ${statusBadge(g.loyalty || 'Standard')}</p>
+                </div>
+            </div>
+        </div>`).join('') || '<p class="text-muted">No guests found</p>';
+}
+
+/* Invoices */
+function loadInvoices() {
+    const completed = DATA.bookings.filter(b => b.status === 'completed' || b.status === 'checked-in');
+    document.getElementById('invoiceTable').innerHTML = completed.map(b => `
+        <tr><td>${b.id}</td><td>${b.guestName}</td><td>${b.roomNumber}</td><td>${formatDate(b.checkIn)} — ${formatDate(b.checkOut)}</td>
+        <td>${formatCurrency(b.amount)}</td><td>${statusBadge(b.paymentStatus)}</td>
+        <td><button class="btn btn-sm btn-primary" onclick="downloadPDF('Invoice_${b.id}')"><i class="fas fa-download"></i> PDF</button></td></tr>`).join('');
+}
+
+/* Notifications */
+function loadNotifications() {
+    document.getElementById('notifList').innerHTML = DATA.notifications.map(n => `
+        <div class="notif-item ${n.read ? '' : 'unread'}">
+            <div class="notif-icon" style="background:rgba(201,168,76,0.1);"><i class="fas ${n.icon}" style="color:var(--${n.color});"></i></div>
+            <div class="notif-text"><h4>${n.title}</h4><p>${n.message}</p></div>
+            <span class="notif-time">${n.time}</span>
+        </div>`).join('');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Nanihal Retreat - Housekeeping Dashboard</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<div class="dashboard">
+    <aside class="sidebar">
+        <div class="sidebar-header"><i class="fas fa-hotel"></i><h2>The Grand Hotel</h2><p>Housekeeping Panel</p></div>
+        <nav class="sidebar-nav">
+            <div class="nav-item active" data-section="sec-status" data-title="Room Status Board"><i class="fas fa-th-large"></i> Room Status</div>
+            <div class="nav-item" data-section="sec-tasks" data-title="My Tasks"><i class="fas fa-tasks"></i> My Tasks <span class="badge" id="taskBadge">4</span></div>
+            <div class="nav-item" data-section="sec-maintenance" data-title="Maintenance Requests"><i class="fas fa-wrench"></i> Maintenance</div>
+            <div class="nav-item" data-section="sec-notifications" data-title="Notifications"><i class="fas fa-bell"></i> Notifications <span class="badge">1</span></div>
+        </nav>
+        <div class="sidebar-footer"><div class="nav-item logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</div></div>
+    </aside>
+
+    <div class="main-content">
+        <header class="top-header">
+            <button class="hamburger"><i class="fas fa-bars"></i></button>
+            <h2>Room Status Board</h2>
+            <div class="header-actions">
+                <div class="notification-bell" onclick="document.querySelector('[data-section=sec-notifications]').click()"><i class="fas fa-bell"></i><span class="count">1</span></div>
+                <div class="user-avatar"><div class="avatar">MJ</div><span>Mike Johnson</span></div>
+            </div>
+        </header>
+
+        <div class="content">
+            <!-- ROOM STATUS -->
+            <div id="sec-status" class="content-section active">
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="icon green"><i class="fas fa-check-circle"></i></div><div class="info"><h3 id="statClean">0</h3><p>Clean</p></div></div>
+                    <div class="stat-card"><div class="icon red"><i class="fas fa-broom"></i></div><div class="info"><h3 id="statDirty">0</h3><p>Needs Cleaning</p></div></div>
+                    <div class="stat-card"><div class="icon orange"><i class="fas fa-tools"></i></div><div class="info"><h3 id="statMaint">0</h3><p>Maintenance</p></div></div>
+                    <div class="stat-card"><div class="icon purple"><i class="fas fa-ban"></i></div><div class="info"><h3 id="statDND">0</h3><p>Do Not Disturb</p></div></div>
+                </div>
+                <!-- Legend -->
+                <div class="d-flex gap-20 mb-20" style="flex-wrap:wrap;">
+                    <div class="d-flex align-center gap-10"><div style="width:16px;height:16px;border-radius:4px;background:rgba(39,174,96,0.3);"></div><span class="text-sm">Clean</span></div>
+                    <div class="d-flex align-center gap-10"><div style="width:16px;height:16px;border-radius:4px;background:rgba(231,76,60,0.3);"></div><span class="text-sm">Dirty</span></div>
+                    <div class="d-flex align-center gap-10"><div style="width:16px;height:16px;border-radius:4px;background:rgba(243,156,18,0.3);"></div><span class="text-sm">Maintenance</span></div>
+                    <div class="d-flex align-center gap-10"><div style="width:16px;height:16px;border-radius:4px;background:rgba(155,89,182,0.3);"></div><span class="text-sm">Do Not Disturb</span></div>
+                    <div class="d-flex align-center gap-10"><div style="width:16px;height:16px;border-radius:4px;background:rgba(52,152,219,0.3);"></div><span class="text-sm">Occupied</span></div>
+                </div>
+                <h3 class="section-title">All Rooms</h3>
+                <div class="room-status-grid" id="roomStatusGrid"></div>
+            </div>
+
+            <!-- TASKS -->
+            <div id="sec-tasks" class="content-section">
+                <h3 class="section-title">My Daily Tasks</h3>
+                <div class="filters-bar mb-20">
+                    <div class="filter-group"><label>Priority</label><select id="taskFilter" onchange="loadTasks()"><option value="">All</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></div>
+                </div>
+                <div class="task-list" id="taskList"></div>
+            </div>
+
+            <!-- MAINTENANCE -->
+            <div id="sec-maintenance" class="content-section">
+                <h3 class="section-title">Maintenance Requests</h3>
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header"><h3>Report an Issue</h3></div>
+                        <div class="card-body">
+                            <form onsubmit="submitMaintenance(event)">
+                                <div class="form-group"><label>Room Number</label><select id="maintRoom" required><option value="">Select room...</option></select><p class="error-msg">Required</p></div>
+                                <div class="form-group"><label>Issue Description</label><textarea id="maintIssue" placeholder="Describe the issue..." required></textarea><p class="error-msg">Required</p></div>
+                                <div class="form-group"><label>Priority</label><select id="maintPriority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></div>
+                                <button type="submit" class="btn btn-primary btn-block"><i class="fas fa-paper-plane"></i> Submit Request</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3>Active Requests</h3></div>
+                        <div class="card-body" id="maintList"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NOTIFICATIONS -->
+            <div id="sec-notifications" class="content-section">
+                <h3 class="section-title">Notifications</h3>
+                <div class="notification-list" id="hkNotifList"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Status Change Modal -->
+<div class="modal-overlay" id="statusModal">
+    <div class="modal">
+        <div class="modal-header"><h3>Update Room Status</h3><button class="modal-close" onclick="closeModal('statusModal')"><i class="fas fa-times"></i></button></div>
+        <div class="modal-body">
+            <p class="mb-15">Room: <strong id="modalRoomNum"></strong></p>
+            <p class="mb-15">Current Status: <span id="modalCurrentStatus"></span></p>
+            <div class="form-group"><label>New Status</label>
+                <select id="modalNewStatus">
+                    <option value="clean">Clean</option>
+                    <option value="dirty">Dirty</option>
+                    <option value="maintenance">Under Maintenance</option>
+                    <option value="dnd">Do Not Disturb</option>
+                </select>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal('statusModal')">Cancel</button>
+            <button class="btn btn-primary" onclick="updateRoomStatus()"><i class="fas fa-check"></i> Update</button>
+        </div>
+    </div>
+</div>
+
+<script src="../js/data.js"></script>
+<script src="../js/utils.js"></script>
+<script>
+let currentUser, selectedRoom = null;
+
+document.addEventListener('DOMContentLoaded', () => {
+    currentUser = Auth.getUser();
+    if (!currentUser || currentUser.subRole !== 'housekeeping') { window.location.href = '../index.html'; return; }
+    Toast.init(); initSidebar(); initUserHeader(currentUser); initLogout();
+    loadRoomStatus(); loadTasks(); loadMaintenanceOptions(); loadMaintenanceList(); loadNotifications();
+});
+
+/* Room Status Board */
+function loadRoomStatus() {
+    const rooms = DATA.rooms;
+    document.getElementById('statClean').textContent = rooms.filter(r => r.cleanStatus === 'clean').length;
+    document.getElementById('statDirty').textContent = rooms.filter(r => r.cleanStatus === 'dirty').length;
+    document.getElementById('statMaint').textContent = rooms.filter(r => r.cleanStatus === 'maintenance').length;
+    document.getElementById('statDND').textContent = rooms.filter(r => r.cleanStatus === 'dnd').length;
+
+    document.getElementById('roomStatusGrid').innerHTML = rooms.map(r => `
+        <div class="room-status-tile ${r.cleanStatus}" onclick="openStatusModal('${r.number}')">
+            <div class="room-num">${r.number}</div>
+            <div class="status-label">${r.cleanStatus}</div>
+        </div>`).join('');
+}
+
+function openStatusModal(roomNum) {
+    selectedRoom = roomNum;
+    const room = DATA.rooms.find(r => r.number === roomNum);
+    document.getElementById('modalRoomNum').textContent = `Room ${roomNum} (${room.type})`;
+    document.getElementById('modalCurrentStatus').innerHTML = statusBadge(room.cleanStatus);
+    document.getElementById('modalNewStatus').value = room.cleanStatus;
+    openModal('statusModal');
+}
+
+function updateRoomStatus() {
+    const newStatus = document.getElementById('modalNewStatus').value;
+    const room = DATA.rooms.find(r => r.number === selectedRoom);
+    if (room) {
+        room.cleanStatus = newStatus;
+        if (newStatus === 'clean') room.status = 'available';
+        else if (newStatus === 'maintenance') room.status = 'maintenance';
+        loadRoomStatus();
+        closeModal('statusModal');
+        Toast.show(`Room ${selectedRoom} status updated to "${newStatus}"`, 'success');
+    }
+}
+
+/* Tasks */
+function loadTasks() {
+    const filter = document.getElementById('taskFilter').value;
+    let tasks = DATA.tasks.filter(t => t.assignedTo === currentUser.name);
+    if (filter) tasks = tasks.filter(t => t.priority === filter);
+    const pending = tasks.filter(t => t.status === 'pending').length;
+    document.getElementById('taskBadge').textContent = pending;
+
+    document.getElementById('taskList').innerHTML = tasks.map(t => {
+        const isDone = t.status === 'completed';
+        const prioColor = t.priority === 'high' ? 'red' : t.priority === 'medium' ? 'orange' : 'green';
+        return `<div class="task-item ${isDone ? 'completed' : ''}">
+            <div class="task-check ${isDone ? 'done' : ''}" onclick="toggleTask(${t.id})">
+                ${isDone ? '<i class="fas fa-check" style="font-size:12px;"></i>' : ''}
+            </div>
+            <div class="task-info">
+                <h4>Room ${t.room} — ${t.task}</h4>
+                <p><span class="badge badge-${prioColor === 'red' ? 'danger' : prioColor === 'orange' ? 'warning' : 'success'}">${t.priority}</span> · Scheduled: ${t.time}</p>
+            </div>
+            ${!isDone ? `<button class="btn btn-sm btn-success" onclick="completeTask(${t.id})"><i class="fas fa-check"></i> Done</button>` : '<span class="badge badge-success">Completed</span>'}
+        </div>`;
+    }).join('') || '<div class="empty-state"><i class="fas fa-check-circle"></i><h3>All tasks completed!</h3></div>';
+}
+
+function toggleTask(id) { completeTask(id); }
+function completeTask(id) {
+    const task = DATA.tasks.find(t => t.id === id);
+    if (task) {
+        task.status = task.status === 'completed' ? 'pending' : 'completed';
+        loadTasks();
+        if (task.status === 'completed') Toast.show(`Task "${task.task}" for Room ${task.room} completed!`, 'success');
+    }
+}
+
+/* Maintenance */
+function loadMaintenanceOptions() {
+    const sel = document.getElementById('maintRoom');
+    DATA.rooms.forEach(r => { sel.innerHTML += `<option value="${r.number}">Room ${r.number}</option>`; });
+}
+
+function submitMaintenance(e) {
+    e.preventDefault();
+    const room = document.getElementById('maintRoom');
+    const issue = document.getElementById('maintIssue');
+    if (!validateRequired(room) || !validateRequired(issue)) return;
+    DATA.maintenanceRequests.push({
+        id: DATA.maintenanceRequests.length + 1, room: room.value, issue: issue.value,
+        reportedBy: currentUser.name, status: 'pending', date: '2026-03-01',
+        priority: document.getElementById('maintPriority').value
+    });
+    Toast.show('Maintenance request submitted!', 'success');
+    e.target.reset();
+    loadMaintenanceList();
+}
+
+function loadMaintenanceList() {
+    document.getElementById('maintList').innerHTML = DATA.maintenanceRequests.map(m => {
+        const prioColor = m.priority === 'high' ? 'danger' : m.priority === 'medium' ? 'warning' : 'success';
+        return `<div class="alert-item">
+            <i class="fas fa-wrench"></i>
+            <div class="alert-info">
+                <h4>Room ${m.room} — ${m.issue}</h4>
+                <p>Reported by ${m.reportedBy} · ${formatDate(m.date)} · ${statusBadge(m.status)} <span class="badge badge-${prioColor}">${m.priority}</span></p>
+            </div>
+        </div>`;
+    }).join('') || '<p class="text-muted">No maintenance requests</p>';
+}
+
+/* Notifications */
+function loadNotifications() {
+    const hkNotifs = [
+        { title: 'Room 302 Checked Out', message: 'Guest checked out — room needs deep cleaning', time: '15 min ago', icon: 'fa-broom', read: false },
+        { title: 'New Task Assigned', message: 'VIP Preparation for Room 303 at 3:00 PM', time: '1 hour ago', icon: 'fa-tasks', read: true },
+        { title: 'Maintenance Update', message: 'Room 301 AC repair is in progress', time: '2 hours ago', icon: 'fa-wrench', read: true },
+    ];
+    document.getElementById('hkNotifList').innerHTML = hkNotifs.map(n => `
+        <div class="notif-item ${n.read ? '' : 'unread'}">
+            <div class="notif-icon" style="background:rgba(201,168,76,0.1);"><i class="fas ${n.icon}" style="color:var(--gold);"></i></div>
+            <div class="notif-text"><h4>${n.title}</h4><p>${n.message}</p></div>
+            <span class="notif-time">${n.time}</span>
+        </div>`).join('');
+}
+</script>
+</body>
+</html>

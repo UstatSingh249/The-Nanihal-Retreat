@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Nanihal Retreat - Login</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="login-page">
+    <div class="login-container">
+        <div class="login-logo">
+            <div class="login-logo-icon">
+                <i class="fas fa-hotel"></i>
+            </div>
+        <h1 class="login-logo-title">The Nanihal Retreat</h1>
+        <p class="login-logo-subtitle">Wahi Bachpan, Wahi Pyar, Wahi Ghar</p>
+</div>
+
+        <!-- Role Selection -->
+        <p style="font-size:13px; color:#777; margin-bottom:10px; font-weight:500;">Select your role:</p>
+        <div class="role-selector">
+            <div class="role-btn active" data-role="customer" onclick="selectRole('customer')">
+                <i class="fas fa-user"></i>
+                <span>Guest</span>
+            </div>
+            <div class="role-btn" data-role="staff" onclick="selectRole('staff')">
+                <i class="fas fa-id-badge"></i>
+                <span>Staff</span>
+            </div>
+            <div class="role-btn" data-role="admin" onclick="selectRole('admin')">
+                <i class="fas fa-user-shield"></i>
+                <span>Admin</span>
+            </div>
+        </div>
+
+        <!-- Staff Sub-Role -->
+        <div class="sub-role-group" id="subRoleGroup">
+            <label style="font-size:14px; font-weight:500; color:#555; margin-bottom:6px; display:block;">Staff Role</label>
+            <select id="subRole">
+                <option value="receptionist">Receptionist</option>
+                <option value="housekeeping">Housekeeping</option>
+                <option value="chef">Chef</option>
+            </select>
+        </div>
+
+        <!-- Login Form -->
+        <form id="loginForm" onsubmit="handleLogin(event)">
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" id="loginEmail" placeholder="Enter your email" required>
+                <p class="error-msg">Please enter a valid email</p>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="loginPassword" placeholder="Enter your password" required>
+                <p class="error-msg">Password is required</p>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top:10px;">
+                <i class="fas fa-sign-in-alt"></i> Sign In
+            </button>
+        </form>
+
+        <!-- Demo Credentials -->
+        <div style="margin-top:25px; padding:18px; background:rgba(255,255,255,0.15); border-radius:8px;">
+            <p style="font-size:12px; font-weight:600; color:#1a1a2e; margin-bottom:8px;">Credentials:</p>
+            <p style="font-size:11px; color:#555; line-height:1.8;">
+                <strong>Guest:</strong> shivam@email.com / guest123<br>
+                <strong>Receptionist:</strong> harsh@nanihal.com / staff123<br>
+                <strong>Housekeeping:</strong> tanisha@nanihal.com / staff123<br>
+                <strong>Chef:</strong> ayush@nanihal.com / staff123<br>
+                <strong>Admin:</strong> ustat@nanihal.com / admin123
+            </p>
+        </div>
+    </div>
+</body>
+
+    <div class="toast-container"></div>
+
+    <script src="js/data.js"></script>
+    <script src="js/utils.js"></script>
+    <script>
+        let selectedRole = 'customer';
+
+        function selectRole(role) {
+            selectedRole = role;
+            document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector(`[data-role="${role}"]`).classList.add('active');
+            document.getElementById('subRoleGroup').classList.toggle('show', role === 'staff');
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail');
+            const password = document.getElementById('loginPassword');
+            
+            let valid = true;
+            if (!validateEmail(email)) valid = false;
+            if (!validateRequired(password)) valid = false;
+            if (!valid) return;
+
+            const subRole = selectedRole === 'staff' ? document.getElementById('subRole').value : null;
+            const user = Auth.login(email.value, password.value, selectedRole, subRole);
+
+            if (user) {
+                Toast.show('Login successful! Redirecting...', 'success');
+                setTimeout(() => {
+                    if (user.role === 'admin') window.location.href = 'admin/index.html';
+                    else if (user.role === 'customer') window.location.href = 'customer/index.html';
+                    else if (user.role === 'staff') {
+                        const routes = { receptionist: 'receptionist', housekeeping: 'housekeeping', chef: 'chef' };
+                        window.location.href = `${routes[user.subRole]}/index.html`;
+                    }
+                }, 800);
+            } else {
+                Toast.show('Invalid credentials. Please try again.', 'error');
+            }
+        }
+
+        // Init toast
+        Toast.init();
+    </script>
+</body>
+</html>

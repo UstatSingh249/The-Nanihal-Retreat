@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Nanihal Retreat - Chef Dashboard</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="dashboard">
+    <aside class="sidebar">
+        <div class="sidebar-header"><i class="fas fa-hotel"></i><h2>The Grand Hotel</h2><p>Kitchen Panel</p></div>
+        <nav class="sidebar-nav">
+            <div class="nav-item active" data-section="sec-orders" data-title="Live Order Queue"><i class="fas fa-fire"></i> Orders <span class="badge" id="orderBadge">3</span></div>
+            <div class="nav-item" data-section="sec-menu" data-title="Menu Management"><i class="fas fa-book-open"></i> Menu</div>
+            <div class="nav-item" data-section="sec-stats" data-title="Order Statistics"><i class="fas fa-chart-bar"></i> Statistics</div>
+            <div class="nav-item" data-section="sec-inventory" data-title="Inventory Alerts"><i class="fas fa-boxes"></i> Inventory <span class="badge" id="invBadge">5</span></div>
+        </nav>
+        <div class="sidebar-footer"><div class="nav-item logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</div></div>
+    </aside>
+
+    <div class="main-content">
+        <header class="top-header">
+            <button class="hamburger"><i class="fas fa-bars"></i></button>
+            <h2>Live Order Queue</h2>
+            <div class="header-actions">
+                <div class="notification-bell"><i class="fas fa-bell"></i><span class="count" id="orderCount">3</span></div>
+                <div class="user-avatar"><div class="avatar">CM</div><span>Chef Marco</span></div>
+            </div>
+        </header>
+
+        <div class="content">
+            <!-- ORDERS -->
+            <div id="sec-orders" class="content-section active">
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="icon blue"><i class="fas fa-inbox"></i></div><div class="info"><h3 id="statReceived">0</h3><p>Received</p></div></div>
+                    <div class="stat-card"><div class="icon orange"><i class="fas fa-fire"></i></div><div class="info"><h3 id="statPreparing">0</h3><p>Preparing</p></div></div>
+                    <div class="stat-card"><div class="icon green"><i class="fas fa-check-circle"></i></div><div class="info"><h3 id="statReady">0</h3><p>Ready</p></div></div>
+                    <div class="stat-card"><div class="icon purple"><i class="fas fa-truck"></i></div><div class="info"><h3 id="statDelivered">0</h3><p>Delivered</p></div></div>
+                </div>
+                <!-- Filter Tabs -->
+                <div class="tab-nav mb-20">
+                    <button class="tab-btn active" onclick="filterOrders('All',this)">All</button>
+                    <button class="tab-btn" onclick="filterOrders('Received',this)">Received</button>
+                    <button class="tab-btn" onclick="filterOrders('Preparing',this)">Preparing</button>
+                    <button class="tab-btn" onclick="filterOrders('Ready',this)">Ready</button>
+                    <button class="tab-btn" onclick="filterOrders('Delivered',this)">Delivered</button>
+                </div>
+                <div class="orders-queue" id="ordersQueue"></div>
+            </div>
+
+            <!-- MENU MANAGEMENT -->
+            <div id="sec-menu" class="content-section">
+                <div class="d-flex justify-between align-center mb-20">
+                    <h3 class="section-title" style="margin-bottom:0;">Menu Management</h3>
+                    <button class="btn btn-primary" onclick="openModal('addDishModal')"><i class="fas fa-plus"></i> Add Dish</button>
+                </div>
+                <div class="tab-nav mb-20">
+                    <button class="tab-btn active" onclick="filterMenuMgmt('All',this)">All</button>
+                    <button class="tab-btn" onclick="filterMenuMgmt('Breakfast',this)">Breakfast</button>
+                    <button class="tab-btn" onclick="filterMenuMgmt('Lunch',this)">Lunch</button>
+                    <button class="tab-btn" onclick="filterMenuMgmt('Dinner',this)">Dinner</button>
+                    <button class="tab-btn" onclick="filterMenuMgmt('Beverages',this)">Beverages</button>
+                    <button class="tab-btn" onclick="filterMenuMgmt('Desserts',this)">Desserts</button>
+                </div>
+                <div class="table-container">
+                    <table class="data-table"><thead><tr><th>Photo</th><th>Name</th><th>Category</th><th>Price</th><th>Type</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody id="menuTable"></tbody></table>
+                </div>
+            </div>
+
+            <!-- STATISTICS -->
+            <div id="sec-stats" class="content-section">
+                <h3 class="section-title">Order Statistics</h3>
+                <div class="stats-grid mb-20">
+                    <div class="stat-card"><div class="icon gold"><i class="fas fa-receipt"></i></div><div class="info"><h3 id="totalOrders">0</h3><p>Total Orders Today</p></div></div>
+                    <div class="stat-card"><div class="icon green"><i class="fas fa-dollar-sign"></i></div><div class="info"><h3 id="totalRevenue">$0</h3><p>Revenue Today</p></div></div>
+                    <div class="stat-card"><div class="icon blue"><i class="fas fa-trophy"></i></div><div class="info"><h3 id="topDish">—</h3><p>Most Ordered</p></div></div>
+                </div>
+                <div class="charts-grid">
+                    <div class="chart-card"><h3>Orders by Status</h3><canvas id="orderStatusChart"></canvas></div>
+                    <div class="chart-card"><h3>Popular Items</h3><canvas id="popularChart"></canvas></div>
+                </div>
+                <div class="chart-card mt-20"><h3>Daily Order Summary</h3><canvas id="dailyChart"></canvas></div>
+            </div>
+
+            <!-- INVENTORY -->
+            <div id="sec-inventory" class="content-section">
+                <h3 class="section-title">Inventory Low-Stock Alerts</h3>
+                <p class="text-muted mb-20">Items below minimum stock levels are flagged below.</p>
+                <div id="inventoryAlerts"></div>
+                <div class="card mt-20">
+                    <div class="card-header"><h3>Full Inventory</h3></div>
+                    <div class="card-body" style="padding:0;">
+                        <table class="data-table"><thead><tr><th>Item</th><th>Category</th><th>Current Stock</th><th>Min Stock</th><th>Status</th></tr></thead>
+                        <tbody id="inventoryTable"></tbody></table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Dish Modal -->
+<div class="modal-overlay" id="addDishModal">
+    <div class="modal">
+        <div class="modal-header"><h3>Add New Dish</h3><button class="modal-close" onclick="closeModal('addDishModal')"><i class="fas fa-times"></i></button></div>
+        <div class="modal-body">
+            <form id="addDishForm" onsubmit="addDish(event)">
+                <div class="form-group"><label>Dish Name</label><input type="text" id="dishName" required><p class="error-msg">Required</p></div>
+                <div class="form-group"><label>Category</label><select id="dishCat"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Beverages</option><option>Desserts</option></select></div>
+                <div class="form-group"><label>Price ($)</label><input type="number" id="dishPrice" min="1" required></div>
+                <div class="form-group"><label>Description</label><textarea id="dishDesc" placeholder="Brief description..."></textarea></div>
+                <div class="form-group"><label>Type</label><select id="dishVeg"><option value="true">Vegetarian</option><option value="false">Non-Vegetarian</option></select></div>
+                <div class="form-group"><label>Icon (emoji)</label><input type="text" id="dishIcon" placeholder="🍽️" value="🍽️"></div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal('addDishModal')">Cancel</button>
+            <button class="btn btn-primary" onclick="document.getElementById('addDishForm').dispatchEvent(new Event('submit'))"><i class="fas fa-plus"></i> Add Dish</button>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Dish Modal -->
+<div class="modal-overlay" id="editDishModal">
+    <div class="modal">
+        <div class="modal-header"><h3>Edit Dish</h3><button class="modal-close" onclick="closeModal('editDishModal')"><i class="fas fa-times"></i></button></div>
+        <div class="modal-body">
+            <form id="editDishForm" onsubmit="saveDish(event)">
+                <input type="hidden" id="editDishId">
+                <div class="form-group"><label>Dish Name</label><input type="text" id="editName" required></div>
+                <div class="form-group"><label>Category</label><select id="editCat"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Beverages</option><option>Desserts</option></select></div>
+                <div class="form-group"><label>Price ($)</label><input type="number" id="editPrice" min="1" required></div>
+                <div class="form-group"><label>Description</label><textarea id="editDesc"></textarea></div>
+                <div class="form-group"><label>Type</label><select id="editVeg"><option value="true">Vegetarian</option><option value="false">Non-Vegetarian</option></select></div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal('editDishModal')">Cancel</button>
+            <button class="btn btn-primary" onclick="document.getElementById('editDishForm').dispatchEvent(new Event('submit'))"><i class="fas fa-save"></i> Save</button>
+        </div>
+    </div>
+</div>
+
+<script src="../js/data.js"></script>
+<script src="../js/utils.js"></script>
+<script>
+let currentUser;
+
+document.addEventListener('DOMContentLoaded', () => {
+    currentUser = Auth.getUser();
+    if (!currentUser || currentUser.subRole !== 'chef') { window.location.href = '../index.html'; return; }
+    Toast.init(); initSidebar(); initUserHeader(currentUser); initLogout();
+    loadOrders('All'); loadMenuMgmt('All'); loadStats(); loadInventory();
+});
+
+/* ----- Orders ----- */
+function loadOrders(filter) {
+    const orders = filter === 'All' ? DATA.orders : DATA.orders.filter(o => o.status === filter);
+    const active = DATA.orders.filter(o => o.status !== 'Delivered').length;
+    document.getElementById('orderBadge').textContent = active;
+    document.getElementById('orderCount').textContent = active;
+    document.getElementById('statReceived').textContent = DATA.orders.filter(o => o.status === 'Received').length;
+    document.getElementById('statPreparing').textContent = DATA.orders.filter(o => o.status === 'Preparing').length;
+    document.getElementById('statReady').textContent = DATA.orders.filter(o => o.status === 'Ready').length;
+    document.getElementById('statDelivered').textContent = DATA.orders.filter(o => o.status === 'Delivered').length;
+
+    document.getElementById('ordersQueue').innerHTML = orders.map(o => {
+        const statusCls = o.status.toLowerCase();
+        const nextStatus = { 'Received': 'Preparing', 'Preparing': 'Ready', 'Ready': 'Delivered' };
+        return `<div class="order-card ${statusCls}">
+            <div class="order-card-header"><h4>${o.location} — ${o.type}</h4><span class="order-time"><i class="fas fa-clock"></i> ${o.time}</span></div>
+            <div class="order-card-body">
+                <p class="text-sm text-muted mb-10">Order ${o.id} · ${o.guestName}</p>
+                <ul class="order-items">${o.items.map(i => `<li><span>${i.name} x${i.qty}</span><span>${formatCurrency(i.price * i.qty)}</span></li>`).join('')}</ul>
+                ${o.instructions ? `<div class="special-instructions"><i class="fas fa-info-circle"></i> ${o.instructions}</div>` : ''}
+            </div>
+            <div class="order-card-footer">
+                <span class="fw-600">${formatCurrency(o.total)}</span>
+                <div class="d-flex gap-10">
+                    ${statusBadge(o.status)}
+                    ${nextStatus[o.status] ? `<button class="btn btn-sm btn-primary" onclick="advanceOrder('${o.id}')"><i class="fas fa-arrow-right"></i> ${nextStatus[o.status]}</button>` : ''}
+                </div>
+            </div>
+        </div>`;
+    }).join('') || '<div class="empty-state"><i class="fas fa-check-circle"></i><h3>No orders</h3></div>';
+}
+
+function advanceOrder(id) {
+    const o = DATA.orders.find(x => x.id === id);
+    const flow = { 'Received': 'Preparing', 'Preparing': 'Ready', 'Ready': 'Delivered' };
+    if (o && flow[o.status]) {
+        o.status = flow[o.status];
+        loadOrders(document.querySelector('#sec-orders .tab-btn.active')?.textContent || 'All');
+        Toast.show(`Order ${id} → ${o.status}`, 'success');
+    }
+}
+
+function filterOrders(status, btn) {
+    document.querySelectorAll('#sec-orders .tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    loadOrders(status);
+}
+
+/* ----- Menu Management ----- */
+function loadMenuMgmt(cat) {
+    const items = cat === 'All' ? DATA.menuItems : DATA.menuItems.filter(m => m.category === cat);
+        document.getElementById('menuTable').innerHTML = items.map(m => `
+        <tr>
+            <td>
+                <img src="${m.image}" alt="${m.name}" 
+                     style="width:50px;height:50px;object-fit:cover;border-radius:6px;"
+                     onerror="this.style.display='none'">
+            </td>
+            <td><strong>${m.name}</strong><br><span class="text-sm text-muted">${m.description.substring(0,40)}...</span></td>
+            <td>${m.category}</td><td>${formatCurrency(m.price)}</td>
+            <td><span class="badge ${m.veg ? 'badge-veg' : 'badge-nonveg'}">${m.veg ? 'Veg' : 'Non-Veg'}</span></td>
+            <td><span class="badge ${m.available ? 'badge-success' : 'badge-danger'}">${m.available ? 'Available' : 'Unavailable'}</span></td>
+            <td>
+                <button class="btn btn-sm btn-outline" onclick="editDish(${m.id})"><i class="fas fa-edit"></i></button>
+                <button class="btn btn-sm btn-danger" onclick="deleteDish(${m.id})"><i class="fas fa-trash"></i></button>
+                <button class="btn btn-sm ${m.available ? 'btn-navy' : 'btn-success'}" onclick="toggleAvail(${m.id})">${m.available ? 'Disable' : 'Enable'}</button>
+            </td>
+        </tr>`).join('');
+}
+
+function filterMenuMgmt(cat, btn) {
+    document.querySelectorAll('#sec-menu .tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    loadMenuMgmt(cat);
+}
+
+function addDish(e) {
+    e.preventDefault();
+    const name = document.getElementById('dishName');
+    if (!validateRequired(name)) return;
+    DATA.menuItems.push({
+        id: DATA.menuItems.length + 100, name: name.value, category: document.getElementById('dishCat').value,
+        price: parseInt(document.getElementById('dishPrice').value), veg: document.getElementById('dishVeg').value === 'true',
+        description: document.getElementById('dishDesc').value || 'Delicious dish.', icon: document.getElementById('dishIcon').value || '🍽️', available: true
+    });
+    closeModal('addDishModal'); e.target.reset(); loadMenuMgmt('All');
+    Toast.show(`"${name.value}" added to menu`, 'success');
+}
+
+function editDish(id) {
+    const m = DATA.menuItems.find(x => x.id === id);
+    if (!m) return;
+    document.getElementById('editDishId').value = id;
+    document.getElementById('editName').value = m.name;
+    document.getElementById('editCat').value = m.category;
+    document.getElementById('editPrice').value = m.price;
+    document.getElementById('editDesc').value = m.description;
+    document.getElementById('editVeg').value = String(m.veg);
+    openModal('editDishModal');
+}
+
+function saveDish(e) {
+    e.preventDefault();
+    const id = parseInt(document.getElementById('editDishId').value);
+    const m = DATA.menuItems.find(x => x.id === id);
+    if (m) {
+        m.name = document.getElementById('editName').value;
+        m.category = document.getElementById('editCat').value;
+        m.price = parseInt(document.getElementById('editPrice').value);
+        m.description = document.getElementById('editDesc').value;
+        m.veg = document.getElementById('editVeg').value === 'true';
+        closeModal('editDishModal'); loadMenuMgmt('All');
+        Toast.show(`"${m.name}" updated`, 'success');
+    }
+}
+
+function deleteDish(id) {
+    const idx = DATA.menuItems.findIndex(x => x.id === id);
+    if (idx > -1) { const name = DATA.menuItems[idx].name; DATA.menuItems.splice(idx, 1); loadMenuMgmt('All'); Toast.show(`"${name}" removed`, 'warning'); }
+}
+
+function toggleAvail(id) {
+    const m = DATA.menuItems.find(x => x.id === id);
+    if (m) { m.available = !m.available; loadMenuMgmt('All'); Toast.show(`${m.name} is now ${m.available ? 'available' : 'unavailable'}`, 'info'); }
+}
+
+/* ----- Statistics ----- */
+function loadStats() {
+    document.getElementById('totalOrders').textContent = DATA.orders.length;
+    document.getElementById('totalRevenue').textContent = formatCurrency(DATA.orders.reduce((s, o) => s + o.total, 0));
+    // Count items
+    const itemCounts = {};
+    DATA.orders.forEach(o => o.items.forEach(i => { itemCounts[i.name] = (itemCounts[i.name] || 0) + i.qty; }));
+    const sorted = Object.entries(itemCounts).sort((a, b) => b[1] - a[1]);
+    document.getElementById('topDish').textContent = sorted[0]?.[0] || '—';
+
+    // Order Status Pie
+    new Chart(document.getElementById('orderStatusChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Received', 'Preparing', 'Ready', 'Delivered'],
+            datasets: [{ data: [
+                DATA.orders.filter(o => o.status === 'Received').length,
+                DATA.orders.filter(o => o.status === 'Preparing').length,
+                DATA.orders.filter(o => o.status === 'Ready').length,
+                DATA.orders.filter(o => o.status === 'Delivered').length
+            ], backgroundColor: ['#3498db', '#f39c12', '#27ae60', '#9b59b6'] }]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+    });
+
+    // Popular Items Bar
+    const topItems = sorted.slice(0, 6);
+    new Chart(document.getElementById('popularChart'), {
+        type: 'bar',
+        data: {
+            labels: topItems.map(i => i[0].split(' ').slice(0, 2).join(' ')),
+            datasets: [{ label: 'Orders', data: topItems.map(i => i[1]), backgroundColor: '#c9a84c', borderRadius: 6 }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+    });
+
+    // Daily Orders Line
+    new Chart(document.getElementById('dailyChart'), {
+        type: 'line',
+        data: {
+            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            datasets: [
+                { label: 'Orders', data: [12, 15, 11, 18, 22, 28, 20], borderColor: '#c9a84c', backgroundColor: 'rgba(201,168,76,0.1)', fill: true, tension: 0.4 },
+                { label: 'Revenue ($)', data: [320, 410, 290, 480, 590, 720, 530], borderColor: '#0f3460', backgroundColor: 'rgba(15,52,96,0.05)', fill: true, tension: 0.4, yAxisID: 'y1' }
+            ]
+        },
+        options: { responsive: true, scales: { y: { beginAtZero: true, position: 'left' }, y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false } } } }
+    });
+}
+
+/* ----- Inventory ----- */
+function loadInventory() {
+    const lowStock = DATA.inventory.filter(i => i.currentStock < i.minStock);
+    document.getElementById('invBadge').textContent = lowStock.length;
+    document.getElementById('inventoryAlerts').innerHTML = lowStock.map(i => `
+        <div class="alert-item">
+            <i class="fas fa-exclamation-triangle"></i>
+            <div class="alert-info">
+                <h4>${i.item}</h4>
+                <p>Current: <strong>${i.currentStock} ${i.unit}</strong> | Minimum: ${i.minStock} ${i.unit} | Category: ${i.category}</p>
+            </div>
+        </div>`).join('') || '<p class="text-muted">All items are well stocked!</p>';
+
+    document.getElementById('inventoryTable').innerHTML = DATA.inventory.map(i => {
+        const low = i.currentStock < i.minStock;
+        return `<tr style="${low ? 'background:rgba(243,156,18,0.05);' : ''}">
+            <td><strong>${i.item}</strong></td><td>${i.category}</td>
+            <td>${i.currentStock} ${i.unit}</td><td>${i.minStock} ${i.unit}</td>
+            <td>${low ? '<span class="badge badge-danger">Low Stock</span>' : '<span class="badge badge-success">OK</span>'}</td>
+        </tr>`;
+    }).join('');
+}
+</script>
+</body>
+</html>

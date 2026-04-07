@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Nanihal Retreat - Guest Portal</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<div class="dashboard">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <i class="fas fa-hotel"></i>
+            <h2>The Nanihal Retreat</h2>
+            <p>Guest Portal</p>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-item active" data-section="sec-home" data-title="Welcome"><i class="fas fa-home"></i> Home</div>
+            <div class="nav-item" data-section="sec-rooms" data-title="Browse Rooms"><i class="fas fa-door-open"></i> Rooms</div>
+            <div class="nav-item" data-section="sec-booking" data-title="Book a Room"><i class="fas fa-calendar-plus"></i> Book Now</div>
+            <div class="nav-item" data-section="sec-history" data-title="Booking History"><i class="fas fa-history"></i> My Bookings</div>
+            <div class="nav-item" data-section="sec-restaurant" data-title="Restaurant"><i class="fas fa-utensils"></i> Restaurant</div>
+            <div class="nav-item" data-section="sec-feedback" data-title="Feedback"><i class="fas fa-comment-dots"></i> Feedback</div>
+            <div class="nav-item" data-section="sec-profile" data-title="My Profile"><i class="fas fa-user-circle"></i> Profile</div>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="nav-item logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</div>
+        </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="main-content">
+        <header class="top-header">
+            <button class="hamburger"><i class="fas fa-bars"></i></button>
+            <h2>Welcome</h2>
+            <div class="header-actions">
+                <div class="notification-bell" onclick="document.querySelector('[data-section=sec-history]').click()">
+                    <i class="fas fa-bell"></i><span class="count">2</span>
+                </div>
+                <div class="user-avatar"><div class="avatar">SK</div><span> Shivam Kalia</span></div>
+            </div>
+        </header>
+
+        <div class="content">
+            <!-- ===== HOME ===== -->
+            <div id="sec-home" class="content-section active">
+                <!-- Hero -->
+                <div style="background:linear-gradient(135deg,#1a1a2e,#0f3460);border-radius:12px;padding:50px 40px;color:#fff;margin-bottom:25px;">
+                    <h1 style="font-size:32px;margin-bottom:10px;">Welcome back, <span style="color:#c9a84c;" id="heroName">Guest</span></h1>
+                    <p style="opacity:0.8;font-size:16px;margin-bottom:25px;">Wahi Bachpan, Wahi Pyar, Wahi Ghar.<br> Browse our rooms, dine at our restaurant, or manage your bookings.</p>
+                    <button class="btn btn-primary btn-lg" onclick="document.querySelector('[data-section=sec-rooms]').click()"><i class="fas fa-search"></i> Browse Rooms</button>
+                    <button class="btn btn-outline btn-lg" style="margin-left:10px;color:#fff;border-color:#fff;" onclick="document.querySelector('[data-section=sec-restaurant]').click()"><i class="fas fa-utensils"></i> View Menu</button>
+                </div>
+                <!-- Quick Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="icon gold"><i class="fas fa-bed"></i></div><div class="info"><h3 id="homeAvailRooms">6</h3><p>Available Rooms</p></div></div>
+                    <div class="stat-card"><div class="icon blue"><i class="fas fa-calendar-check"></i></div><div class="info"><h3 id="homeMyBookings">2</h3><p>My Active Bookings</p></div></div>
+                    <div class="stat-card"><div class="icon green"><i class="fas fa-utensils"></i></div><div class="info"><h3>20</h3><p>Menu Items</p></div></div>
+                    <div class="stat-card"><div class="icon purple"><i class="fas fa-star"></i></div><div class="info"><h3>4.5</h3><p>Guest Rating</p></div></div>
+                </div>
+                <!-- Featured Rooms -->
+                <h3 class="section-title">Featured Rooms</h3>
+                <div class="rooms-grid" id="featuredRooms"></div>
+            </div>
+
+            <!-- ===== ROOMS ===== -->
+            <div id="sec-rooms" class="content-section">
+                <h3 class="section-title">Browse Our Rooms</h3>
+                <div class="filters-bar">
+                    <div class="filter-group"><label>Room Type</label><select id="filterType" onchange="filterRooms()"><option value="">All Types</option><option>Mittii Stay</option><option>Pind Room</option><option>Khet View Room</option><option>Nani&apos;s Aangan Room</option></select></div>
+                    <div class="filter-group"><label>Price Range</label><select id="filterPrice" onchange="filterRooms()"><option value="">Any Price</option><option value="0-1500">₹0 - ₹1500</option><option value="1500-3000">₹1500 - ₹3000</option><option value="3000-5000">₹3000 - ₹5000</option><option value="5000-10000">₹5000+</option></select></div>
+                    <div class="filter-group"><label>Availability</label><select id="filterAvail" onchange="filterRooms()"><option value="">All</option><option value="available">Available</option></select></div>
+                    <button class="btn btn-sm btn-navy" onclick="resetFilters()"><i class="fas fa-redo"></i> Reset</button>
+                </div>
+                <div class="rooms-grid" id="allRooms"></div>
+            </div>
+
+            <!-- ===== BOOKING ===== -->
+            <div id="sec-booking" class="content-section">
+                <h3 class="section-title">Book a Room</h3>
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header"><h3>Booking Details</h3></div>
+                        <div class="card-body">
+                            <form id="bookingForm" onsubmit="handleBooking(event)">
+                                <div class="form-group">
+                                    <label>Select Room</label>
+                                    <select id="bookRoom" required><option value="">Choose a room...</option></select>
+                                    <p class="error-msg">Please select a room</p>
+                                </div>
+                                <div style="display:flex;gap:15px;">
+                                    <div class="form-group" style="flex:1"><label>Check-in Date</label><input type="date" id="bookCheckIn" required min="2026-03-01"><p class="error-msg">Required</p></div>
+                                    <div class="form-group" style="flex:1"><label>Check-out Date</label><input type="date" id="bookCheckOut" required min="2026-03-02"><p class="error-msg">Required</p></div>
+                                </div>
+                                <div class="form-group"><label>Number of Guests</label><select id="bookGuests"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
+                                <div class="form-group"><label>Special Requests</label><textarea id="bookRequests" placeholder="Any special requirements..."></textarea></div>
+                                <button type="submit" class="btn btn-primary btn-block"><i class="fas fa-calendar-check"></i> Proceed to Payment</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3>Booking Summary</h3></div>
+                        <div class="card-body" id="bookingSummary">
+                            <div class="empty-state"><i class="fas fa-calendar"></i><h3>Select a room to see summary</h3><p>Fill in the booking details on the left</p></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== PAYMENT ===== -->
+            <div id="sec-payment" class="content-section">
+                <h3 class="section-title">Payment</h3>
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header"><h3>Choose Payment Method</h3></div>
+                        <div class="card-body">
+                            <div class="payment-methods">
+                                <div class="payment-method active" onclick="selectPayment(this,'card')"><i class="fas fa-credit-card"></i><span>Credit Card</span></div>
+                                <div class="payment-method" onclick="selectPayment(this,'upi')"><i class="fas fa-mobile-alt"></i><span>UPI</span></div>
+                                <div class="payment-method" onclick="selectPayment(this,'wallet')"><i class="fas fa-wallet"></i><span>Wallet</span></div>
+                            </div>
+                            <!-- Card Form -->
+                            <div id="payCard">
+                                <div class="form-group"><label>Card Number</label><input type="text" placeholder="1234 5678 9012 3456" maxlength="19"></div>
+                                <div style="display:flex;gap:15px;">
+                                    <div class="form-group" style="flex:1"><label>Expiry</label><input type="text" placeholder="MM/YY" maxlength="5"></div>
+                                    <div class="form-group" style="flex:1"><label>CVV</label><input type="password" placeholder="•••" maxlength="3"></div>
+                                </div>
+                                <div class="form-group"><label>Cardholder Name</label><input type="text" placeholder="Name on card"></div>
+                            </div>
+                            <div id="payUpi" style="display:none"><div class="form-group"><label>UPI ID</label><input type="text" placeholder="yourname@upi"></div></div>
+                            <div id="payWallet" style="display:none"><div class="form-group"><label>Wallet Phone</label><input type="text" placeholder="+1 555 000 0000"></div></div>
+                            <button class="btn btn-primary btn-block btn-lg" onclick="processPayment()"><i class="fas fa-lock"></i> Pay Now — <span id="payAmount">$0</span></button>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3>Order Summary</h3></div>
+                        <div class="card-body" id="paymentSummary"><p class="text-muted">No booking selected</p></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== HISTORY ===== -->
+            <div id="sec-history" class="content-section">
+                <h3 class="section-title">My Bookings</h3>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead><tr><th>Booking ID</th><th>Room</th><th>Type</th><th>Check-in</th><th>Check-out</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
+                        <tbody id="historyTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ===== RESTAURANT ===== -->
+            <div id="sec-restaurant" class="content-section">
+                <div class="d-flex justify-between align-center mb-20">
+                    <h3 class="section-title" style="margin-bottom:0">Restaurant Menu</h3>
+                    <button class="btn btn-primary" onclick="toggleCart()"><i class="fas fa-shopping-cart"></i> Cart (<span id="cartCount">0</span>)</button>
+                </div>
+                <div class="tab-nav" id="menuTabs">
+                    <button class="tab-btn active" onclick="filterMenu('All')">All</button>
+                    <button class="tab-btn" onclick="filterMenu('Breakfast')">Breakfast</button>
+                    <button class="tab-btn" onclick="filterMenu('Lunch')">Lunch</button>
+                    <button class="tab-btn" onclick="filterMenu('Dinner')">Dinner</button>
+                    <button class="tab-btn" onclick="filterMenu('Beverages')">Beverages</button>
+                    <button class="tab-btn" onclick="filterMenu('Desserts')">Desserts</button>
+                </div>
+                <div class="menu-grid" id="menuGrid"></div>
+                <!-- Table Reservation -->
+                <div class="card mt-20">
+                    <div class="card-header"><h3><i class="fas fa-chair"></i> Reserve a Table</h3></div>
+                    <div class="card-body">
+                        <div style="display:flex;gap:15px;flex-wrap:wrap;align-items:flex-end;">
+                            <div class="form-group" style="flex:1;min-width:150px"><label>Date</label><input type="date" id="tableDate" min="2026-03-01"></div>
+                            <div class="form-group" style="flex:1;min-width:150px"><label>Time</label><select id="tableTime"><option>12:00 PM</option><option>1:00 PM</option><option>6:00 PM</option><option>7:00 PM</option><option>8:00 PM</option><option>9:00 PM</option></select></div>
+                            <div class="form-group" style="flex:1;min-width:120px"><label>Guests</label><select id="tableGuests"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+                            <button class="btn btn-primary" onclick="reserveTable()"><i class="fas fa-check"></i> Reserve</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== FEEDBACK ===== -->
+            <div id="sec-feedback" class="content-section">
+                <h3 class="section-title">Share Your Feedback</h3>
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header"><h3>Write a Review</h3></div>
+                        <div class="card-body">
+                            <form onsubmit="submitFeedback(event)">
+                                <div class="form-group"><label>Rating</label><div class="star-rating" id="feedbackStars"></div></div>
+                                <div class="form-group"><label>Room Number</label><select id="feedbackRoom"><option value="">Select room...</option><option>101</option><option>102</option><option>103</option><option>201</option><option>202</option><option>203</option></select></div>
+                                <div class="form-group"><label>Your Review</label><textarea id="feedbackText" placeholder="Tell us about your experience..." rows="5"></textarea><p class="error-msg">Please write your review</p></div>
+                                <button type="submit" class="btn btn-primary btn-block"><i class="fas fa-paper-plane"></i> Submit Review</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3>Recent Reviews</h3></div>
+                        <div class="card-body" id="reviewsList"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== PROFILE ===== -->
+            <div id="sec-profile" class="content-section">
+                <h3 class="section-title">My Profile</h3>
+                <div class="profile-card mb-20" id="profileCard"></div>
+                <div class="card">
+                    <div class="card-header"><h3>Edit Profile</h3></div>
+                    <div class="card-body">
+                        <form onsubmit="saveProfile(event)" style="max-width:500px;">
+                            <div class="form-group"><label>Full Name</label><input type="text" id="profName"></div>
+                            <div class="form-group"><label>Email</label><input type="email" id="profEmail"></div>
+                            <div class="form-group"><label>Phone</label><input type="text" id="profPhone"></div>
+                            <div class="form-group"><label>Address</label><input type="text" id="profAddress"></div>
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Changes</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Cart Sidebar -->
+<div class="cart-sidebar" id="cartSidebar">
+    <div class="cart-header"><h3><i class="fas fa-shopping-cart"></i> Your Order</h3><button class="modal-close" onclick="toggleCart()"><i class="fas fa-times"></i></button></div>
+    <div class="cart-items" id="cartItems"><div class="empty-state"><i class="fas fa-shopping-bag"></i><p>Your cart is empty</p></div></div>
+    <div class="cart-footer">
+        <div class="cart-total"><span>Total</span><span id="cartTotal">$0</span></div>
+        <div class="form-group mb-10"><label>Order Type</label><select id="orderType"><option>Room Service</option><option>Dine-in</option></select></div>
+        <button class="btn btn-primary btn-block" onclick="placeOrder()"><i class="fas fa-check"></i> Place Order</button>
+    </div>
+</div>
+
+<script src="../js/data.js"></script>
+<script src="../js/utils.js"></script>
+<script>
+/* ----- Init ----- */
+let currentUser, cart = [];
+let currentBooking = null;
+let feedbackRating = 0;
+
+document.addEventListener('DOMContentLoaded', () => {
+    currentUser = Auth.getUser();
+    if (!currentUser) { window.location.href = '../index.html'; return; }
+    Toast.init();
+    initSidebar();
+    initUserHeader(currentUser);
+    initLogout();
+    document.getElementById('heroName').textContent = currentUser.name.split(' ')[0];
+    loadHome();
+    loadRooms();
+    loadBookingRoomOptions();
+    loadHistory();
+    loadMenu('All');
+    loadReviews();
+    loadProfile();
+    initFeedbackStars();
+});
+
+/* ----- Home ----- */
+function loadHome() {
+    const avail = DATA.rooms.filter(r => r.status === 'available').length;
+    const myBookings = DATA.bookings.filter(b => b.guestId === currentUser.id && (b.status === 'checked-in' || b.status === 'confirmed')).length;
+    document.getElementById('homeAvailRooms').textContent = avail;
+    document.getElementById('homeMyBookings').textContent = myBookings;
+    const featured = DATA.rooms.filter(r => r.status === 'available').slice(0, 3);
+    document.getElementById('featuredRooms').innerHTML = featured.map(roomCardHTML).join('');
+}
+
+/* ----- Rooms ----- */
+function loadRooms(rooms) {
+    const list = rooms || DATA.rooms.filter(r => r.status !== 'maintenance');
+    document.getElementById('allRooms').innerHTML = list.map(roomCardHTML).join('');
+}
+
+function roomCardHTML(r) {
+    return `<div class="room-card">
+        <div class="room-img">
+            <img src="${r.image}" alt="${r.type}" onerror="this.parentElement.style.background='linear-gradient(135deg,#1a1510,#2d4a3e,#111)'">
+            <div class="room-badge">${statusBadge(r.status)}</div>
+        </div>
+        <div class="room-info">
+            <h3>Room ${r.number}</h3>
+            <div class="room-type">${r.type} Room — Floor ${r.floor}</div>
+            <div class="room-amenities">${r.amenities.slice(0,4).map(a=>`<span>${a}</span>`).join('')}</div>
+            <div class="room-price">${formatCurrency(r.price)} <small>/night</small></div>
+        </div>
+        <div class="room-actions">
+            ${r.status === 'available' ? `<button class="btn btn-primary btn-sm" onclick="quickBook('${r.number}')"><i class="fas fa-calendar-check"></i> Book Now</button>` : ''}
+            <button class="btn btn-outline btn-sm" onclick="viewRoomDetails(${r.id})"><i class="fas fa-eye"></i> Details</button>
+        </div>
+    </div>`;
+}
+
+function filterRooms() {
+    let rooms = DATA.rooms.filter(r => r.status !== 'maintenance');
+    const type = document.getElementById('filterType').value;
+    const price = document.getElementById('filterPrice').value;
+    const avail = document.getElementById('filterAvail').value;
+    if (type) rooms = rooms.filter(r => r.type === type);
+    if (price) { const [min, max] = price.split('-').map(Number); rooms = rooms.filter(r => r.price >= min && r.price <= max); }
+    if (avail) rooms = rooms.filter(r => r.status === avail);
+    loadRooms(rooms);
+}
+
+function resetFilters() {
+    document.getElementById('filterType').value = '';
+    document.getElementById('filterPrice').value = '';
+    document.getElementById('filterAvail').value = '';
+    loadRooms();
+}
+
+function quickBook(roomNum) {
+    document.querySelector('[data-section=sec-booking]').click();
+    document.getElementById('bookRoom').value = roomNum;
+    updateBookingSummary();
+}
+
+function viewRoomDetails(id) {
+    const r = DATA.rooms.find(rm => rm.id === id);
+    if (!r) return;
+    Toast.show(`Room ${r.number}: ${r.description} | ${r.amenities.join(', ')} | Max ${r.maxGuests} guests`, 'info');
+}
+
+/* ----- Booking ----- */
+function loadBookingRoomOptions() {
+    const sel = document.getElementById('bookRoom');
+    DATA.rooms.filter(r => r.status === 'available').forEach(r => {
+        sel.innerHTML += `<option value="${r.number}">Room ${r.number} — ${r.type} (${formatCurrency(r.price)}/night)</option>`;
+    });
+    sel.addEventListener('change', updateBookingSummary);
+    document.getElementById('bookCheckIn').addEventListener('change', updateBookingSummary);
+    document.getElementById('bookCheckOut').addEventListener('change', updateBookingSummary);
+}
+
+function updateBookingSummary() {
+    const roomNum = document.getElementById('bookRoom').value;
+    const checkIn = document.getElementById('bookCheckIn').value;
+    const checkOut = document.getElementById('bookCheckOut').value;
+    if (!roomNum) { document.getElementById('bookingSummary').innerHTML = '<div class="empty-state"><i class="fas fa-calendar"></i><h3>Select a room</h3></div>'; return; }
+    const room = DATA.rooms.find(r => r.number === roomNum);
+    let nights = 0, total = 0;
+    if (checkIn && checkOut) { nights = Math.max(1, Math.ceil((new Date(checkOut) - new Date(checkIn)) / 86400000)); total = nights * room.price; }
+    document.getElementById('bookingSummary').innerHTML = `
+        <div style="margin-bottom:15px;"><strong>Room ${room.number}</strong> — ${room.type}</div>
+        <p class="text-sm text-muted mb-10">${room.description}</p>
+        <p class="mb-10"><strong>Amenities:</strong> ${room.amenities.join(', ')}</p>
+        <hr style="border:none;border-top:1px solid #eee;margin:15px 0;">
+        <p>Rate: <strong>${formatCurrency(room.price)}</strong> /night</p>
+        ${nights ? `<p>Duration: <strong>${nights} night${nights>1?'s':''}</strong></p>` : ''}
+        <hr style="border:none;border-top:1px solid #eee;margin:15px 0;">
+        <p style="font-size:20px;font-weight:700;color:#1a1a2e;">Total: ${formatCurrency(total)}</p>`;
+    currentBooking = { room, nights, total };
+}
+
+function handleBooking(e) {
+    e.preventDefault();
+    const room = document.getElementById('bookRoom');
+    const ci = document.getElementById('bookCheckIn');
+    const co = document.getElementById('bookCheckOut');
+    let valid = true;
+    if (!validateRequired(room)) valid = false;
+    if (!validateRequired(ci)) valid = false;
+    if (!validateRequired(co)) valid = false;
+    if (!valid) return;
+    if (!currentBooking || !currentBooking.total) { Toast.show('Please fill in all dates', 'warning'); return; }
+    // Show payment section
+    document.getElementById('payAmount').textContent = formatCurrency(currentBooking.total);
+    document.getElementById('paymentSummary').innerHTML = `
+        <p><strong>Room ${currentBooking.room.number}</strong> — ${currentBooking.room.type}</p>
+        <p>Check-in: ${formatDate(ci.value)}</p><p>Check-out: ${formatDate(co.value)}</p>
+        <p>${currentBooking.nights} night(s)</p><hr style="border:none;border-top:1px solid #eee;margin:15px 0;">
+        <p style="font-size:20px;font-weight:700;">Total: ${formatCurrency(currentBooking.total)}</p>`;
+    // Navigate to payment
+    document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+    document.getElementById('sec-payment').classList.add('active');
+    document.querySelector('.top-header h2').textContent = 'Payment';
+}
+
+/* ----- Payment ----- */
+function selectPayment(el, method) {
+    document.querySelectorAll('.payment-method').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('payCard').style.display = method === 'card' ? 'block' : 'none';
+    document.getElementById('payUpi').style.display = method === 'upi' ? 'block' : 'none';
+    document.getElementById('payWallet').style.display = method === 'wallet' ? 'block' : 'none';
+}
+
+function processPayment() {
+    Toast.show('Processing payment...', 'info');
+    setTimeout(() => {
+        Toast.show('Payment successful! Booking confirmed.', 'success');
+        if (currentBooking) {
+            DATA.bookings.push({
+                id: generateId('BK'), guestId: currentUser.id, guestName: currentUser.name,
+                roomNumber: currentBooking.room.number, roomType: currentBooking.room.type,
+                checkIn: document.getElementById('bookCheckIn').value,
+                checkOut: document.getElementById('bookCheckOut').value,
+                status: 'confirmed', amount: currentBooking.total, paymentStatus: 'paid',
+                guests: parseInt(document.getElementById('bookGuests').value)
+            });
+            loadHistory();
+        }
+        setTimeout(() => document.querySelector('[data-section=sec-history]').click(), 1000);
+    }, 1500);
+}
+
+/* ----- History ----- */
+function loadHistory() {
+    const bookings = DATA.bookings.filter(b => b.guestId === currentUser.id);
+    document.getElementById('historyTable').innerHTML = bookings.map(b => `
+        <tr>
+            <td><strong>${b.id}</strong></td><td>${b.roomNumber}</td><td>${b.roomType}</td>
+            <td>${formatDate(b.checkIn)}</td><td>${formatDate(b.checkOut)}</td>
+            <td>${formatCurrency(b.amount)}</td><td>${statusBadge(b.status)}</td>
+            <td><button class="btn btn-sm btn-outline" onclick="downloadPDF('Invoice_${b.id}')"><i class="fas fa-file-pdf"></i></button></td>
+        </tr>`).join('') || '<tr><td colspan="8" class="text-center text-muted">No bookings found</td></tr>';
+}
+
+/* ----- Restaurant ----- */
+function loadMenu(category) {
+    const items = category === 'All' ? DATA.menuItems : DATA.menuItems.filter(m => m.category === category);
+    document.getElementById('menuGrid').innerHTML = items.map(m => `
+        <div class="menu-card">
+            <div class="menu-img">
+                <img src="${m.image}" alt="${m.name}" style="width:100%;height:160px;object-fit:cover;border-radius:8px 8px 0 0;" onerror="this.style.display='none'">
+                <div class="veg-badge"><span class="badge ${m.veg ? 'badge-veg' : 'badge-nonveg'}">${m.veg ? 'Veg' : 'Non-Veg'}</span></div>
+            </div>
+            <div class="menu-info"><h4>${m.name}</h4><p class="menu-desc">${m.description}</p><p class="menu-price">${formatCurrency(m.price)}</p></div>
+            <div class="menu-actions"><button class="btn btn-primary btn-sm btn-block" onclick="addToCart(${m.id})"><i class="fas fa-plus"></i> Add to Cart</button></div>
+        </div>`).join('');
+}
+
+function filterMenu(cat) {
+    document.querySelectorAll('#menuTabs .tab-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    loadMenu(cat);
+}
+
+function addToCart(id) {
+    const item = DATA.menuItems.find(m => m.id === id);
+    const existing = cart.find(c => c.id === id);
+    if (existing) existing.qty++;
+    else cart.push({ ...item, qty: 1 });
+    updateCartUI();
+    Toast.show(`${item.name} added to cart`, 'success');
+}
+
+function updateCartUI() {
+    document.getElementById('cartCount').textContent = cart.reduce((s, c) => s + c.qty, 0);
+    const total = cart.reduce((s, c) => s + c.price * c.qty, 0);
+    document.getElementById('cartTotal').textContent = formatCurrency(total);
+    if (cart.length === 0) {
+        document.getElementById('cartItems').innerHTML = '<div class="empty-state"><i class="fas fa-shopping-bag"></i><p>Your cart is empty</p></div>';
+        return;
+    }
+    document.getElementById('cartItems').innerHTML = cart.map((c, i) => `
+        <div class="cart-item">
+            <div class="item-info"><h4>${c.name}</h4><p class="item-price">${formatCurrency(c.price)}</p></div>
+            <div class="qty-control">
+                <button onclick="changeQty(${i},-1)">−</button>
+                <span>${c.qty}</span>
+                <button onclick="changeQty(${i},1)">+</button>
+            </div>
+        </div>`).join('');
+}
+
+function changeQty(index, delta) {
+    cart[index].qty += delta;
+    if (cart[index].qty <= 0) cart.splice(index, 1);
+    updateCartUI();
+}
+
+function toggleCart() { document.getElementById('cartSidebar').classList.toggle('open'); }
+
+function placeOrder() {
+    if (cart.length === 0) { Toast.show('Cart is empty!', 'warning'); return; }
+    const total = cart.reduce((s, c) => s + c.price * c.qty, 0);
+    const type = document.getElementById('orderType').value;
+    DATA.orders.push({
+        id: generateId('ORD'), type, location: type === 'Room Service' ? `Room ${DATA.bookings.find(b=>b.guestId===currentUser.id&&b.status==='checked-in')?.roomNumber||'---'}` : 'Table',
+        guestName: currentUser.name, items: cart.map(c => ({ name: c.name, qty: c.qty, price: c.price })), total, status: 'Received',
+        time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }), instructions: ''
+    });
+    Toast.show('Order placed successfully!', 'success');
+    cart = [];
+    updateCartUI();
+    toggleCart();
+}
+
+function reserveTable() {
+    const date = document.getElementById('tableDate').value;
+    if (!date) { Toast.show('Please select a date', 'warning'); return; }
+    const time = document.getElementById('tableTime').value;
+    const guests = document.getElementById('tableGuests').value;
+    Toast.show(`Table reserved for ${guests} guests on ${formatDate(date)} at ${time}`, 'success');
+}
+
+/* ----- Feedback ----- */
+function initFeedbackStars() {
+    const container = document.getElementById('feedbackStars');
+    for (let i = 1; i <= 5; i++) {
+        const star = document.createElement('i');
+        star.className = 'fas fa-star';
+        star.dataset.rating = i;
+        star.addEventListener('click', () => setRating(i));
+        star.addEventListener('mouseover', () => highlightStars(i));
+        star.addEventListener('mouseout', () => highlightStars(feedbackRating));
+        container.appendChild(star);
+    }
+}
+
+function setRating(r) { feedbackRating = r; highlightStars(r); }
+
+function highlightStars(r) {
+    document.querySelectorAll('#feedbackStars i').forEach((s, i) => s.classList.toggle('active', i < r));
+}
+
+function submitFeedback(e) {
+    e.preventDefault();
+    const text = document.getElementById('feedbackText');
+    if (!validateRequired(text)) return;
+    if (feedbackRating === 0) { Toast.show('Please select a rating', 'warning'); return; }
+    DATA.reviews.unshift({
+        id: DATA.reviews.length + 1, guestName: currentUser.name, rating: feedbackRating,
+        comment: text.value, date: '2026-03-01', room: document.getElementById('feedbackRoom').value || 'N/A'
+    });
+    Toast.show('Thank you for your feedback!', 'success');
+    text.value = ''; feedbackRating = 0; highlightStars(0);
+    loadReviews();
+}
+
+function loadReviews() {
+    document.getElementById('reviewsList').innerHTML = DATA.reviews.slice(0, 5).map(r => `
+        <div style="padding:12px 0;border-bottom:1px solid #f0f0f0;">
+            <div class="d-flex justify-between align-center mb-10"><strong>${r.guestName}</strong><span class="text-sm text-muted">${formatDate(r.date)}</span></div>
+            ${starRatingHTML(r.rating)}<p class="text-sm mt-10" style="color:#555;">${r.comment}</p>
+        </div>`).join('');
+}
+
+/* ----- Profile ----- */
+function loadProfile() {
+    const u = currentUser;
+    document.getElementById('profileCard').innerHTML = `
+        <div class="profile-avatar">${u.avatar}</div>
+        <div class="profile-info"><h2>${u.name}</h2><p class="email">${u.email}</p>
+            <p><i class="fas fa-phone" style="color:#c9a84c;margin-right:8px;"></i>${u.phone||'Not set'}</p>
+            <p><i class="fas fa-map-marker-alt" style="color:#c9a84c;margin-right:8px;"></i>${u.address||'Not set'}</p>
+            <p class="mt-10"><span class="badge badge-gold">${u.loyalty||'Standard'} Member</span></p>
+        </div>`;
+    document.getElementById('profName').value = u.name;
+    document.getElementById('profEmail').value = u.email;
+    document.getElementById('profPhone').value = u.phone || '';
+    document.getElementById('profAddress').value = u.address || '';
+}
+
+function saveProfile(e) {
+    e.preventDefault();
+    currentUser.name = document.getElementById('profName').value;
+    currentUser.email = document.getElementById('profEmail').value;
+    currentUser.phone = document.getElementById('profPhone').value;
+    currentUser.address = document.getElementById('profAddress').value;
+    sessionStorage.setItem('currentUser', JSON.stringify(currentUser));
+    loadProfile();
+    initUserHeader(currentUser);
+    Toast.show('Profile updated successfully!', 'success');
+}
+</script>
+</body>
+</html>
